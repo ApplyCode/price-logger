@@ -1,0 +1,41 @@
+name: Fetch BTC & USDT prices
+
+on:
+  schedule:
+    # Every 4 hours (00:00, 04:00, 08:00, 12:00, 16:00, 20:00 UTC)
+    - cron: "0 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-prices
+  cancel-in-progress: false
+
+jobs:
+  fetch-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch prices into CSV
+        run: python fetch_prices.py
+
+      - name: Commit and push CSV if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/prices.csv
+          if git diff --staged --quiet; then
+            echo "No CSV changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: log BTC and USDT prices $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
