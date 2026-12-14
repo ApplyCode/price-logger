@@ -5,6 +5,11 @@ on:
     # Every 4 hours (00:00, 04:00, 08:00, 12:00, 16:00, 20:00 UTC)
     - cron: "0 */4 * * *"
   workflow_dispatch:
+  # Kick off when the fetcher or workflow itself changes (not CSV commits)
+  push:
+    paths:
+      - "fetch_prices.py"
+      - ".github/workflows/fetch-prices.yml"
 
 permissions:
   contents: write
