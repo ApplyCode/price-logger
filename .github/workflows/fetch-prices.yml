@@ -1,9 +1,10 @@
-name: Fetch BTC & USDT prices
+name: Fetch BTC and USDT prices
 
 on:
   schedule:
-    # Every 4 hours (00:00, 04:00, 08:00, 12:00, 16:00, 20:00 UTC)
-    - cron: "0 */4 * * *"
+    # GitHub cron is often delayed or skipped at :00. Run every hour at :17 UTC,
+    # and let fetch_prices.py enforce a ~4 hour gap between samples.
+    - cron: "17 * * * *"
   workflow_dispatch:
   # Kick off when the fetcher or workflow itself changes (not CSV commits)
   push:
@@ -31,7 +32,14 @@ jobs:
           python-version: "3.12"
 
       - name: Fetch prices into CSV
-        run: python fetch_prices.py
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            python fetch_prices.py --min-interval-hours 3.75
+          else
+            python fetch_prices.py
+          fi
 
       - name: Commit and push CSV if changed
         run: |

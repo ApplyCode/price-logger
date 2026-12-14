@@ -14,8 +14,11 @@ Logs **Bitcoin (BTC)** and **Tether (USDT)** USD prices into `data/prices.csv` e
 ## How it runs
 
 - Workflow: [`.github/workflows/fetch-prices.yml`](.github/workflows/fetch-prices.yml)
-- Schedule: every 4 hours (`0 */4 * * *` UTC)
-- Manual run: **Actions → Fetch BTC & USDT prices → Run workflow**
+- Schedule: hourly at `:17` UTC (`17 * * * *`)
+- Spacing: scheduled runs call `fetch_prices.py --min-interval-hours 3.75`, so a new CSV row is written about every 4 hours even when GitHub skips some cron ticks
+- Manual run: **Actions → Fetch BTC and USDT prices → Run workflow** (always writes a row)
+
+GitHub’s own cron is best-effort and often delayed or skipped, especially on the hour. The hourly-with-gate approach is more reliable than a single `*/4` schedule.
 
 Prices come from the free [CoinGecko](https://www.coingecko.com/) simple price API (no API key required).
 
@@ -23,9 +26,11 @@ Prices come from the free [CoinGecko](https://www.coingecko.com/) simple price A
 
 ```bash
 python3 fetch_prices.py
+# or, to mimic the scheduled gate:
+python3 fetch_prices.py --min-interval-hours 3.75
 ```
 
-That appends one row to `data/prices.csv`.
+That appends one row to `data/prices.csv` (unless the min-interval gate skips).
 
 ## Requirements
 
