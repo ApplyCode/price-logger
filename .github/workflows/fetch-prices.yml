@@ -2,9 +2,15 @@ name: Fetch BTC and USDT prices
 
 on:
   schedule:
-    # GitHub cron is often delayed or skipped at :00. Run every hour at :17 UTC,
+    # GitHub cron is often delayed or skipped at :00. Run every hour at :23 UTC,
     # and let fetch_prices.py enforce a ~4 hour gap between samples.
-    - cron: "17 * * * *"
+    #
+    # IMPORTANT: scheduled runs use the GitHub user who last changed this cron
+    # line as their actor. If that actor is a bot (e.g. cursor[bot]) or loses
+    # access, schedule events silently never fire while the workflow stays
+    # "active". Fix: a human with write access must commit a cron change
+    # (GitHub UI "Commit changes" on this file is enough).
+    - cron: "23 * * * *"
   workflow_dispatch:
   # Kick off when the fetcher or workflow itself changes (not CSV commits)
   push:
